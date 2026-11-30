@@ -1,7 +1,6 @@
 package dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases;
 
 import dev.rafaelsimionato.gestao_vagas.exceptions.JobNotFoundException;
-import dev.rafaelsimionato.gestao_vagas.exceptions.UserFoundException;
 import dev.rafaelsimionato.gestao_vagas.exceptions.UserNotFoundException;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.repositories.CandidateRepository;
 import dev.rafaelsimionato.gestao_vagas.modules.company.repositories.JobRepository;
