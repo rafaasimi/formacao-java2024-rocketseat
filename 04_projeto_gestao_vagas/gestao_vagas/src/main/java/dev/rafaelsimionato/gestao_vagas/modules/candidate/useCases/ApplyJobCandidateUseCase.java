@@ -2,6 +2,7 @@ package dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases;
 
 import dev.rafaelsimionato.gestao_vagas.exceptions.JobNotFoundException;
 import dev.rafaelsimionato.gestao_vagas.exceptions.UserNotFoundException;
+import dev.rafaelsimionato.gestao_vagas.modules.candidate.entities.ApplyJobEntity;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.repositories.ApplyJobRepository;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.repositories.CandidateRepository;
 import dev.rafaelsimionato.gestao_vagas.modules.company.repositories.JobRepository;
@@ -24,7 +25,7 @@ public class ApplyJobCandidateUseCase {
 
     // ID do candidato
     // ID da vaga
-    public void execute(UUID idCandidate, UUID idJob) {
+    public ApplyJobEntity execute(UUID idCandidate, UUID idJob) {
 
         // Validar se o candidato existe
         var candidate = candidateRepository.findById(idCandidate)
@@ -39,6 +40,12 @@ public class ApplyJobCandidateUseCase {
                 });
 
         // Candidato se inscrever na vaga
+        var apllyJob = ApplyJobEntity.builder()
+                .candidateId(idCandidate)
+                .jobId(idJob)
+                .build();
+
+        return applyJobRepository.save(apllyJob);
     }
 
 }

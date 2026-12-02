@@ -2,8 +2,11 @@ package dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases;
 
 import dev.rafaelsimionato.gestao_vagas.exceptions.JobNotFoundException;
 import dev.rafaelsimionato.gestao_vagas.exceptions.UserNotFoundException;
+import dev.rafaelsimionato.gestao_vagas.modules.candidate.entities.ApplyJobEntity;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.entities.CandidateEntity;
+import dev.rafaelsimionato.gestao_vagas.modules.candidate.repositories.ApplyJobRepository;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.repositories.CandidateRepository;
+import dev.rafaelsimionato.gestao_vagas.modules.company.entities.JobEntity;
 import dev.rafaelsimionato.gestao_vagas.modules.company.repositories.JobRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,8 +16,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -28,6 +33,9 @@ public class ApplyJobCandidateUseCaseTest {
 
     @Mock
     private JobRepository jobRepository;
+
+    @Mock
+    private ApplyJobRepository applyJobRepository;
 
     @Test
     @DisplayName("Não deve ser possível aplicar para uma vaga com candidato não encontrado")
@@ -45,7 +53,7 @@ public class ApplyJobCandidateUseCaseTest {
     @DisplayName("Não deve ser possivel aplicar em uma vaga que não existe")
     public void shouldNotBeAbleToApplyJobWithJobNotFound() {
 
-        var idCandidate = java.util.UUID.randomUUID();
+        var idCandidate = UUID.randomUUID();
         var candidate = new CandidateEntity();
         candidate.setId(idCandidate);
 
@@ -56,6 +64,36 @@ public class ApplyJobCandidateUseCaseTest {
         } catch (Exception e) {
             assertThat(e).isInstanceOf(JobNotFoundException.class);
         }
+
+    }
+
+    @Test
+    @DisplayName("Deve ser possível aplicar em uma vaga")
+    public void shouldBeAbleToCreateANewApplyJob() {
+
+        var idCandidate = UUID.randomUUID();
+        var idJob = UUID.randomUUID();
+
+        var applyJob = ApplyJobEntity.builder()
+                .candidateId(idCandidate)
+                .jobId(idJob)
+                .build();
+
+        var applyJobCreated = ApplyJobEntity.builder()
+                .id(UUID.randomUUID())
+                .candidateId(idCandidate)
+                .jobId(idJob)
+                .build();
+
+        when(candidateRepository.findById(idCandidate)).thenReturn(Optional.of(new CandidateEntity()));
+
+        when(jobRepository.findById(idJob)).thenReturn(Optional.of(new JobEntity()));
+
+        when(applyJobRepository.save(applyJob)).thenReturn(applyJobCreated);
+
+        var result = applyJobCandidateUseCase.execute(idCandidate, idJob);
+        assertThat(result).hasFieldOrProperty("id");
+        assertNotNull(result.getId());
 
     }
 
