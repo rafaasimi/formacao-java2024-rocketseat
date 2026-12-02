@@ -2,6 +2,7 @@ package dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases;
 
 import dev.rafaelsimionato.gestao_vagas.exceptions.JobNotFoundException;
 import dev.rafaelsimionato.gestao_vagas.exceptions.UserNotFoundException;
+import dev.rafaelsimionato.gestao_vagas.modules.candidate.repositories.ApplyJobRepository;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.repositories.CandidateRepository;
 import dev.rafaelsimionato.gestao_vagas.modules.company.repositories.JobRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,9 @@ public class ApplyJobCandidateUseCase {
 
     @Autowired
     private JobRepository jobRepository;
+
+    @Autowired
+    private ApplyJobRepository applyJobRepository;
 
     // ID do candidato
     // ID da vaga
@@ -34,6 +38,7 @@ public class ApplyJobCandidateUseCase {
                     throw new JobNotFoundException();
                 });
 
+        // Candidato se inscrever na vaga
     }
 
 }
