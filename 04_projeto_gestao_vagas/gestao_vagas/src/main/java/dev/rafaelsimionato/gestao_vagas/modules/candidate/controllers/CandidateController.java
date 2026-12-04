@@ -1,7 +1,9 @@
 package dev.rafaelsimionato.gestao_vagas.modules.candidate.controllers;
 
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.dtos.ProfileCandidateResponseDTO;
+import dev.rafaelsimionato.gestao_vagas.modules.candidate.entities.ApplyJobEntity;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.entities.CandidateEntity;
+import dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases.ApplyJobCandidateUseCase;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases.CreateCandidateUseCase;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases.ListAllJobsByFilterUseCase;
 import dev.rafaelsimionato.gestao_vagas.modules.candidate.useCases.ProfileCandidateUseCase;
@@ -38,6 +40,9 @@ public class CandidateController {
 
     @Autowired
     private ListAllJobsByFilterUseCase listAllJobsByFilterUseCase;
+
+    @Autowired
+    private ApplyJobCandidateUseCase applyJobCandidateUseCase;
 
     @PostMapping("/")
     @Operation(
@@ -102,5 +107,32 @@ public class CandidateController {
     @SecurityRequirement(name = "jwt_auth")
     public List<JobEntity> findJobByFilter(@RequestParam String filtter) {
         return listAllJobsByFilterUseCase.execute(filtter);
+    }
+
+    @PostMapping("/job/apply")
+    @PreAuthorize("hasRole('CANDIDATE')")
+    @Operation(
+            summary = "Inscrição do candidato em uma vaga",
+            description = "Endpoint responsável por realizar a inscrição do candidato em uma vaga."
+    )
+    @ApiResponses(
+            {
+                    @ApiResponse(responseCode = "200", content = {
+                            @Content(
+                                    schema = @Schema(implementation = ApplyJobEntity.class))
+                    }),
+                    @ApiResponse(responseCode = "400")
+            }
+    )
+    @SecurityRequirement(name = "jwt_auth")
+    public ResponseEntity<Object> applyJob(HttpServletRequest request, @RequestBody UUID idJob) {
+        var idCandidate = request.getAttribute("candidate_id");
+
+        try {
+            var result = applyJobCandidateUseCase.execute(UUID.fromString(idCandidate.toString()), idJob);
+            return ResponseEntity.status(HttpStatus.OK).body(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
     }
 }
