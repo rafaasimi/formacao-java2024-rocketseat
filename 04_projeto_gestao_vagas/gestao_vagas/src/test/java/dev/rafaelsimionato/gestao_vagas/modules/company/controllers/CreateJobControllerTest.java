@@ -1,5 +1,6 @@
 package dev.rafaelsimionato.gestao_vagas.modules.company.controllers;
 
+import dev.rafaelsimionato.gestao_vagas.exceptions.CompanyNotFoundException;
 import dev.rafaelsimionato.gestao_vagas.modules.company.dtos.CreateJobDTO;
 import dev.rafaelsimionato.gestao_vagas.modules.company.entities.CompanyEntity;
 import dev.rafaelsimionato.gestao_vagas.modules.company.repositories.CompanyRepository;
@@ -16,6 +17,9 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static dev.rafaelsimionato.gestao_vagas.utils.TestUtils.generateToken;
 import static dev.rafaelsimionato.gestao_vagas.utils.TestUtils.objectToJson;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -66,6 +70,24 @@ public class CreateJobControllerTest {
                         .header("Authorization", generateToken(company.getId(), "gestaovagas_company#123"))
                 )
                 .andExpect(MockMvcResultMatchers.status().isCreated());
+    }
+
+    @Test
+    @DisplayName("Não deve ser possível criar uma nova vaga se uma empresa não for encontrada")
+    public void shouldNotBeAbleToCreateANewJobIfCompanyIsNotFound() throws Exception {
+
+        var createdJobDTO = CreateJobDTO.builder()
+                .benefits("BENEFITS_TEST")
+                .description("DESCRIPTION_TEST")
+                .level("LEVEL_TEST")
+                .build();
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/company/job/")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectToJson(createdJobDTO))
+                        .header("Authorization", generateToken(UUID.randomUUID(), "gestaovagas_company#123")))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+
     }
 
 

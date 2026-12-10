@@ -48,4 +48,9 @@ public class ExceptionHandlerController {
         return ResponseEntity.badRequest().body(e.getMessage());
     }
 
+    @ExceptionHandler(CompanyNotFoundException.class)
+    public ResponseEntity<Object> handleCompanyNotFoundException(CompanyNotFoundException e) {
+        return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
 }
